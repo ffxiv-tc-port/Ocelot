@@ -23,6 +23,22 @@ public abstract class Handler(ModuleConfig self, ConfigAttribute attribute, Prop
         return cachedContext ??= new RenderContext(property, type, self);
     }
 
+    // 滑桿每幀都畫：標註只查一次（處理器與屬性一對一、隨設定物件存活，只在繪製執行緒用）。
+    private bool rangeIndicatorRead;
+
+    private RangeIndicatorAttribute? rangeIndicator;
+
+    protected RangeIndicatorAttribute? GetRangeIndicator()
+    {
+        if (!rangeIndicatorRead)
+        {
+            rangeIndicator = property.GetCustomAttribute<RangeIndicatorAttribute>();
+            rangeIndicatorRead = true;
+        }
+
+        return rangeIndicator;
+    }
+
     public bool HasUnloadedRequiredPlugins(out List<string> unloaded)
     {
         return GetContext().HasUnloadedRequiredPlugins(out unloaded);
