@@ -158,8 +158,6 @@ public static class I18N
 
         if (translations.TryGetValue(fallbackLanguage, out var fallbackDict) && fallbackDict.TryGetValue(key, out var fallbackValue))
         {
-            Logger.Warning($"A translation for {key} was not found for the language {currentLanguage}, {fallbackLanguage} used instead.");
-
             var fallbackMessageKey = $"{currentLanguage}|{key}";
             if (reportedMissingKeys.Add(fallbackMessageKey))
             {
@@ -176,6 +174,25 @@ public static class I18N
         }
 
         return $"Unknown translation key: [[{key}]]";
+    }
+
+    /// <summary>
+    /// 目前語言、後備語言都查不到時回 <paramref name="fallback"/>，不記缺鍵警告。
+    /// 給函式庫自帶英文字面值、譯文由宿主插件選擇性提供的字串用。
+    /// </summary>
+    public static string TOrDefault(string key, string fallback)
+    {
+        if (translations.TryGetValue(currentLanguage, out var currentDict) && currentDict.TryGetValue(key, out var value))
+        {
+            return value;
+        }
+
+        if (translations.TryGetValue(fallbackLanguage, out var fallbackDict) && fallbackDict.TryGetValue(key, out var fallbackValue))
+        {
+            return fallbackValue;
+        }
+
+        return fallback;
     }
 
     public static string T(string key, Dictionary<string, string> replacements)

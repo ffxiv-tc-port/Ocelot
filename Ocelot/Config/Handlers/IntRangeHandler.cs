@@ -31,7 +31,7 @@ public class IntRangeHandler : Handler
             return (true, true);
         }
 
-        var range = property.GetCustomAttribute<RangeIndicatorAttribute>();
+        var range = GetRangeIndicator();
         if (ImGui.IsItemHovered() && range != null)
         {
             PictoService.VfxRenderer.AddCircle($"{property.Name}", Player.Position, value, range.color);
